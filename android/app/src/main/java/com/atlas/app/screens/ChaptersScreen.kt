@@ -31,6 +31,7 @@ import com.atlas.app.data.Chapter
 import com.atlas.app.data.Novel
 import com.atlas.app.screens.home.LibraryManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -50,11 +51,22 @@ fun ChaptersScreen(
     val observedNovel by db.novelDao().getNovelFlow(novelId).collectAsState(initial = initialNovel)
     val currentNovel = observedNovel ?: initialNovel
 
+    var showNovelSpinner by remember { mutableStateOf(false) }
+
+    LaunchedEffect(currentNovel) {
+        if (currentNovel == null) {
+            delay(100)
+            showNovelSpinner = true
+        }
+    }
+
     if (currentNovel == null) {
-        Box(
-            Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
-        ) { CircularProgressIndicator() }
+        if (showNovelSpinner) {
+            Box(
+                Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) { CircularProgressIndicator() }
+        }
         return
     }
 
@@ -66,6 +78,16 @@ fun ChaptersScreen(
 
     val displayedChapters = rememberChapterList(novel = currentNovel, db = db)
     val isLoading = displayedChapters.isEmpty()
+    var showSpinner by remember { mutableStateOf(false) }
+
+    LaunchedEffect(isLoading) {
+        if (isLoading) {
+            delay(100)
+            showSpinner = true
+        } else {
+            showSpinner = false
+        }
+    }
 
     var isRefreshing by remember { mutableStateOf(false) }
 
@@ -251,7 +273,7 @@ fun ChaptersScreen(
                     }
                 }
 
-                if (isLoading) {
+                if (isLoading && showSpinner) {
                     item {
                         Box(
                             Modifier.fillMaxWidth().padding(32.dp),
