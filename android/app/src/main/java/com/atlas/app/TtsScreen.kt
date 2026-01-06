@@ -81,7 +81,7 @@ fun TtsScreen(modifier: Modifier = Modifier) {
 
             Button(
                 modifier = Modifier.weight(1f),
-                onClick = { tts.stop() }
+                onClick = { tts.shutdown() }
             ) {
                 Text("Stop")
             }
